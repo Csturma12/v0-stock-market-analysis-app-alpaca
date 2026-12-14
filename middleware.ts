@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { PAUSED } from "@/lib/api-pause"
+import { PAUSED, isAiRoute } from "@/lib/api-pause"
 
-// Intercepts every /api/* request. While PAUSED, no route handler runs,
-// so no external API (Polygon, Unusual Whales, Alpaca, Tradier, Finnhub...) is hit.
+// Intercepts every /api/* request. While PAUSED, only the AI routes run;
+// everything else is blocked before any data provider is contacted.
 export function middleware(request: NextRequest) {
-  if (PAUSED) {
+  if (PAUSED && !isAiRoute(request.nextUrl.pathname)) {
     return NextResponse.json(
       {
         paused: true,
         error: "API calls are paused",
         message:
-          "All outbound API calls are currently paused. Set API_PAUSED=\"false\" (or flip PAUSED in lib/api-pause.ts) to resume.",
+          "Data API calls are paused. Only AI routes are active. Set API_PAUSED=\"false\" to resume everything.",
       },
       { status: 503 },
     )
